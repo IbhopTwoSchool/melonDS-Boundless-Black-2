@@ -1,3 +1,17 @@
+# melonDS Boundless Black 2 (unofficial)
+
+This is an unofficial fork of [melonDS](https://github.com/melonDS-emu/melonDS), based on version 1.1 and made for Boundless Black 2. It is not affiliated with the original melonDS project or the game creators.
+
+The custom Hybrid layout stretches the top screen to fill the viewport and overlays a smaller bottom screen at the top right. This does not add a wider field of view or automatically avoid dialogue. Touch accuracy and remote multiplayer have not been verified.
+
+No game ROM, patch or save is included. Obtain the game and patch separately and apply the patch yourself.
+
+For Windows, download the ZIP from Releases, extract it, run melonDS.exe, and use File > Open ROM to select your own patched game. Configure input as needed. The ZIP includes source and dependency notices.
+
+The modification is in `src/frontend/ScreenLayout.cpp`. See `BUILD.md` for build instructions and `LICENSE` for the GPL-3.0 license. The original melonDS README follows.
+
+---
+
 <p align="center"><img src="https://raw.githubusercontent.com/melonDS-emu/melonDS/master/res/icon/melon_128x128.png"></p>
 <h2 align="center"><b>melonDS</b></h2>
 <p align="center">
