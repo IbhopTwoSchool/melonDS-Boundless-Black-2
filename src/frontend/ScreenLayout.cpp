@@ -154,6 +154,26 @@ void ScreenLayout::Setup(int screenWidth, int screenHeight,
         return;
 
     }
+    // Fill both halves for the requested horizontal menu layout.
+    if (screenLayout == screenLayout_Horizontal && sizing == screenSizing_Even && rotation == screenRot_0Deg && screenGap == 0 && !integerScale && screenWidth > 0 && screenHeight > 0)
+    {
+        const float sx = screenWidth / 512.0f, sy = screenHeight / 192.0f;
+        const float topX = swapScreens ? screenWidth / 2.0f : 0.0f;
+        const float botX = swapScreens ? 0.0f : screenWidth / 2.0f;
+        TopEnable = BotEnable = true;
+        HybEnable = false;
+        HybScreen = HybPrevTouchScreen = 0;
+        M23_Identity(TopScreenMtx);
+        M23_Scale(TopScreenMtx, sx, sy);
+        M23_Translate(TopScreenMtx, topX, 0.0f);
+        M23_Identity(BotScreenMtx);
+        M23_Scale(BotScreenMtx, sx, sy);
+        M23_Translate(BotScreenMtx, botX, 0.0f);
+        M23_Identity(TouchMtx);
+        M23_Translate(TouchMtx, -botX, 0.0f);
+        M23_Scale(TouchMtx, 1.0f / sx, 1.0f / sy);
+        return;
+    }
     HybEnable = screenLayout == 3;
     if (HybEnable)
     {
