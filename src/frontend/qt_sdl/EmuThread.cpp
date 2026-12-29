@@ -288,6 +288,24 @@ void EmuThread::run()
                     else
                         guess = screenSizing_EmphBot;
                 }
+                        // Experimental Boundless Black 2 menu signatures; opt-in via hybrid auto sizing.
+                        const auto& a = emuInstance->nds->GPU.GPU2D_A;
+                        const auto& b = emuInstance->nds->GPU.GPU2D_B;
+                        bool menuCandidate = (b.BGCnt[0] == 0x0b00 && b.BGCnt[1] == 0x8e03 && b.BGCnt[2] == 0x8c01); // X menu
+                        menuCandidate |= (a.BGCnt[1] == 0x4a09 && a.BGCnt[2] == 0x4c12 && b.BGCnt[0] == 0x2f18); // party
+                        menuCandidate |= (a.BGCnt[0] == 0x0f18 && a.BGCnt[1] == 0x0c09 && b.BGCnt[0] == 0x2c00 && b.BGCnt[2] == 0x0e0a); // summary
+                        menuCandidate |= (a.BGCnt[0] == 0x1c03 && a.BGCnt[1] == 0x1d0a && a.BGCnt[3] == 0x1f18 && b.BGCnt[0] == 0x1f03 && b.BGCnt[1] == 0x1e0a); // bag
+                        menuCandidate |= (a.BGCnt[0] == 0x1c03 && a.BGCnt[2] == 0x1c02 && a.BGCnt[3] == 0x1d13 && b.BGCnt[0] == 0x0c00 && b.BGCnt[2] == 0x4e0a); // trainer
+                        menuCandidate |= (a.BGCnt[0] == 0x0005 && a.BGCnt[1] == 0x810a && a.BGCnt[3] == 0x0514 && b.BGCnt[1] == 0x0108 && b.BGCnt[2] == 0x8c01); // options
+                        menuCandidate |= (a.BGCnt[0] == 0x1f00 && a.BGCnt[1] == 0x1e09 && a.BGCnt[3] == 0x1c1b && b.BGCnt[0] == 0x1f00 && b.BGCnt[1] == 0x1e19); // Pokedex
+                        menuCandidate |= (a.BGCnt[1] == 0x0010 && a.BGCnt[2] == 0x1f12 && a.BGCnt[3] == 0x0205 && b.BGCnt[0] == 0x0702 && b.BGCnt[1] == 0x0605 && b.BGCnt[2] == 0x0504 && b.BGCnt[3] == 0x0a03); // Save prompt
+                        static thread_local unsigned menuHits = 0, menuMisses = 0;
+                        static thread_local bool menuActive = false;
+                        menuHits = menuCandidate ? (menuHits < 12 ? menuHits + 1 : 12) : 0;
+                        menuMisses = menuCandidate ? 0 : (menuMisses < 60 ? menuMisses + 1 : 60);
+                        if (menuHits >= 12) menuActive = true;
+                        if (menuMisses >= 60) menuActive = false;
+                        if (menuActive) guess += 100;
 
                 if (guess != autoScreenSizing)
                 {
