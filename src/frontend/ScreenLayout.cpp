@@ -129,6 +129,31 @@ void ScreenLayout::Setup(int screenWidth, int screenHeight,
     bool swapScreens,
     float topAspect, float botAspect)
 {
+    // Custom hybrid: fill the viewport with a smaller top-right touch overlay.
+    if (screenLayout == 3 && screenWidth > 0 && screenHeight > 0)
+    {
+        const float mainScale = screenHeight / 192.0f;
+        const float mainX = 0.0f;
+        const float mainY = 0.0f;
+        const float insetScale = std::min(screenWidth / 256.0f, mainScale) * 0.20f;
+        const float insetX = screenWidth - 256.0f * insetScale;
+        const float insetY = mainY;
+        TopEnable = BotEnable = true;
+        HybEnable = false;
+        HybScreen = 0;
+        HybPrevTouchScreen = 0;
+        M23_Identity(TopScreenMtx);
+        M23_Scale(TopScreenMtx, screenWidth / 256.0f, mainScale);
+        M23_Translate(TopScreenMtx, mainX, mainY);
+        M23_Identity(BotScreenMtx);
+        M23_Scale(BotScreenMtx, insetScale);
+        M23_Translate(BotScreenMtx, insetX, insetY);
+        M23_Identity(TouchMtx);
+        M23_Translate(TouchMtx, -insetX, -insetY);
+        M23_Scale(TouchMtx, 1.0f / insetScale);
+        return;
+
+    }
     HybEnable = screenLayout == 3;
     if (HybEnable)
     {
