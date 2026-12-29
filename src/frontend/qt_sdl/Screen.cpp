@@ -149,8 +149,11 @@ void ScreenPanel::setupScreenLayout()
     int w = width();
     int h = height();
 
+    const bool contextualMenu = screenSizing == screenSizing_Auto && screenLayout == 3 && autoScreenSizing >= 100;
     int sizing = screenSizing;
-    if (sizing == screenSizing_Auto) sizing = autoScreenSizing;
+    if (sizing == screenSizing_Auto) sizing = autoScreenSizing % 100;
+    const int effectiveLayout = contextualMenu ? screenLayout_Horizontal : screenLayout;
+    if (contextualMenu) sizing = screenSizing_Even;
 
     float aspectTop, aspectBot;
 
@@ -169,7 +172,7 @@ void ScreenPanel::setupScreenLayout()
         aspectBot = ((float) w / h) / (4.f / 3.f);
 
     layout.Setup(w, h,
-                static_cast<ScreenLayoutType>(screenLayout),
+                static_cast<ScreenLayoutType>(effectiveLayout),
                 static_cast<ScreenRotation>(screenRotation),
                 static_cast<ScreenSizing>(sizing),
                 screenGap,
